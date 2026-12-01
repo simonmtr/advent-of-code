@@ -3,12 +3,12 @@
 Usage:
     python aoc.py new YEAR DAY [--lang {python,cpp}]
     python aoc.py fetch YEAR DAY
-    python aoc.py run YEAR DAY [--example [1|2]]
-    python aoc.py test YEAR DAY
+    python aoc.py run YEAR DAY
+    python aoc.py test YEAR DAY [PART]
 
-`run` and `test` find the day's language from its solution file. `test` runs part N on exampleN.txt
-and compares its answer with expectedN.txt; a part whose example or expected file is empty is
-skipped.
+`run` runs the day's solution on input.txt. `test` runs it on exampleN.txt for part N (both parts,
+or only PART) and compares the part's answer with expectedN.txt; a part whose example or expected
+file is empty is skipped. Both find the day's language from its solution file.
 """
 
 import argparse
@@ -237,8 +237,8 @@ def build_solution(language: Language, day_directory: Path) -> None:
         raise AocError('Build failed.')
 
 
-def run_solution_capturing_output(
-    language: Language, day_directory: Path, input_path: Path, capture_output: bool
+def run_built_solution(
+    language: Language, day_directory: Path, input_path: Path, capture_stdout: bool
 ) -> subprocess.CompletedProcess[str]:
     """Runs an already built solution on one input file."""
     if not input_path.is_file():
@@ -250,19 +250,18 @@ def run_solution_capturing_output(
         return subprocess.run(
             command,
             stdin=input_file if language.reads_input_from_stdin else None,
-            capture_output=capture_output,
+            stdout=subprocess.PIPE if capture_stdout else None,
             text=True,
             check=False,
         )
 
 
-def run_solution(puzzle_day: PuzzleDay, example_number: int | None) -> int:
+def run_solution(puzzle_day: PuzzleDay) -> int:
     day_directory = require_day_directory(puzzle_day)
     language = detect_language(day_directory)
-    file_name = 'input.txt' if example_number is None else f'example{example_number}.txt'
     build_solution(language, day_directory)
-    return run_solution_capturing_output(
-        language, day_directory, day_directory / file_name, capture_output=False
+    return run_built_solution(
+        language, day_directory, day_directory / 'input.txt', capture_stdout=False
     ).returncode
 
 
@@ -279,34 +278,36 @@ def read_stripped_text(path: Path) -> str:
     return path.read_text().strip() if path.is_file() else ''
 
 
-def run_tests(puzzle_day: PuzzleDay) -> int:
+def run_tests(puzzle_day: PuzzleDay, only_part_number: int | None) -> int:
     day_directory = require_day_directory(puzzle_day)
     language = detect_language(day_directory)
     build_solution(language, day_directory)
 
+    part_numbers = PART_NUMBERS if only_part_number is None else (only_part_number,)
     failed_count = 0
-    for part_number in PART_NUMBERS:
+    for part_number in part_numbers:
         label = f'Part {part_number}'
         example_path = day_directory / f'example{part_number}.txt'
         expected_answer = read_stripped_text(day_directory / f'expected{part_number}.txt')
         if not read_stripped_text(example_path) or not expected_answer:
-            print(f'{label}: SKIP (example{part_number}.txt or expected{part_number}.txt is empty)')
+            print(
+                f'=> {label}: SKIP (example{part_number}.txt or expected{part_number}.txt is empty)'
+            )
             continue
-        completed = run_solution_capturing_output(
-            language, day_directory, example_path, capture_output=True
-        )
+        print(f'--- {label} on {example_path.name}')
+        # Show the solution's own output, debug prints included; stderr passes straight through.
+        completed = run_built_solution(language, day_directory, example_path, capture_stdout=True)
+        print(completed.stdout, end='')
         if completed.returncode != 0:
-            print(completed.stdout, end='')
-            print(completed.stderr, end='', file=sys.stderr)
             raise AocError(
                 f'The solution exited with code {completed.returncode} on {example_path.name}.'
             )
         actual_answer = parse_part_answers(completed.stdout).get(part_number)
         if actual_answer == expected_answer:
-            print(f'{label}: PASS ({actual_answer})')
+            print(f'=> {label}: PASS ({actual_answer})')
         else:
             failed_count += 1
-            print(f'{label}: FAIL (expected {expected_answer}, got {actual_answer})')
+            print(f'=> {label}: FAIL (expected {expected_answer}, got {actual_answer})')
     return 1 if failed_count else 0
 
 
@@ -316,8 +317,8 @@ def build_argument_parser() -> argparse.ArgumentParser:
     for command, help_text in (
         ('new', 'create YEAR/dayDD from a template, then fetch the input if unlocked'),
         ('fetch', 'download the input to YEAR/dayDD/input.txt'),
-        ('run', "run the day's solution"),
-        ('test', 'run part N on exampleN.txt and compare with expectedN.txt'),
+        ('run', "run the day's solution on input.txt"),
+        ('test', 'run part N on exampleN.txt and compare with expectedN.txt (both parts or PART)'),
     ):
         subparser = subparsers.add_parser(command, help=help_text)
         subparser.add_argument('year', type=int)
@@ -329,15 +330,13 @@ def build_argument_parser() -> argparse.ArgumentParser:
                 default=DEFAULT_LANGUAGE_NAME,
                 help=f'template language (default: {DEFAULT_LANGUAGE_NAME})',
             )
-        if command == 'run':
+        if command == 'test':
             subparser.add_argument(
-                '--example',
+                'part',
                 nargs='?',
-                const=1,
                 type=int,
                 choices=PART_NUMBERS,
-                metavar='N',
-                help='use exampleN.txt instead of input.txt (default N: 1)',
+                help='test only this part (default: both)',
             )
     return parser
 
@@ -352,9 +351,9 @@ def main() -> None:
             case 'fetch':
                 fetch_input(puzzle_day)
             case 'run':
-                sys.exit(run_solution(puzzle_day, arguments.example))
+                sys.exit(run_solution(puzzle_day))
             case 'test':
-                sys.exit(run_tests(puzzle_day))
+                sys.exit(run_tests(puzzle_day, arguments.part))
             case _:
                 raise AssertionError(f'Unhandled command: {arguments.command}')
     except AocError as error:

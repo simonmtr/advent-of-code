@@ -19,11 +19,12 @@ python aoc.py new 2026 1             # create 2026/day01 from template/python/, 
 python aoc.py new 2026 2 --lang cpp  # same with template/cpp/
 # write part1/part2 in the day's solution file; paste the example into example1.txt
 # and its answer into expected1.txt; the same for part 2 with example2.txt and expected2.txt
-python aoc.py test 2026 1            # check each part on its example against expectedN.txt
-python aoc.py run 2026 1             # run on input.txt (--example [N] for exampleN.txt)
+python aoc.py test 2026 1            # check both parts on their examples against expectedN.txt
+python aoc.py test 2026 1 2          # check only part 2 (example2.txt against expected2.txt)
+python aoc.py run 2026 1             # run on input.txt
 ```
 
-`new` creates `example1.txt`, `example2.txt`, `expected1.txt` and `expected2.txt` empty. Each expected file holds just the answer (`42`). Part N is tested on `exampleN.txt` against `expectedN.txt`, and skipped while either is empty; when both parts share the example, paste it into both files.
+`new` creates `example1.txt`, `example2.txt`, `expected1.txt` and `expected2.txt` empty. Each expected file holds just the answer (`42`). Part N is tested on `exampleN.txt` against `expectedN.txt`, and skipped while either is empty; when both parts share the example, paste it into both files. `test` shows the solution's own output, debug prints included, before each PASS or FAIL.
 
 Puzzles unlock at midnight US Eastern. `python aoc.py fetch 2026 1` downloads an input on its own; it never re-downloads one already on disk. Answers are submitted by hand. `run` and `test` tell the language from the solution file (`solution.py` or `solution.cpp`) and build C++ into the day's `bin/` first.
 
