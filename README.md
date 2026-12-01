@@ -1,6 +1,6 @@
 # advent-of-code
 
-My [Advent of Code](https://adventofcode.com) solutions in Python and C++, starting with 2026 (12 puzzles, 1–12 December). Each day is in one language.
+My [Advent of Code](https://adventofcode.com) solutions, one folder per year and day (`2026/day01`, …). Each day is solved in one language; templates exist for Python and C++.
 
 The solutions in the year folders are written by hand. The scaffolding (the `aoc.py` helper, the day templates, the pre-commit hook and the project setup) was written with support from [Claude](https://claude.ai).
 
