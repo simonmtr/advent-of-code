@@ -23,7 +23,7 @@ python aoc.py test 2026 1            # check each part on its example against ex
 python aoc.py run 2026 1             # run on input.txt (--example [N] for exampleN.txt)
 ```
 
-`new` creates `example1.txt`, `example2.txt`, `expected1.txt` and `expected2.txt` empty. Each expected file holds just the answer (`42`); a part whose expected file is empty is skipped. Part 2 usually shares the example of part 1, so leave `example2.txt` empty then: part 2 falls back to `example1.txt`.
+`new` creates `example1.txt`, `example2.txt`, `expected1.txt` and `expected2.txt` empty. Each expected file holds just the answer (`42`). Part N is tested on `exampleN.txt` against `expectedN.txt`, and skipped while either is empty; when both parts share the example, paste it into both files.
 
 Puzzles unlock at midnight US Eastern. `python aoc.py fetch 2026 1` downloads an input on its own; it never re-downloads one already on disk. Answers are submitted by hand. `run` and `test` tell the language from the solution file (`solution.py` or `solution.cpp`) and build C++ into the day's `bin/` first.
 

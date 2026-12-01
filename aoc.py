@@ -6,9 +6,9 @@ Usage:
     python aoc.py run YEAR DAY [--example [1|2]]
     python aoc.py test YEAR DAY
 
-`run` and `test` find the day's language from its solution file. `test` checks each part on its own
-example: part N runs on exampleN.txt and its answer is compared with expectedN.txt. Part 2 falls
-back to example1.txt when example2.txt is empty, since both parts usually share the example.
+`run` and `test` find the day's language from its solution file. `test` runs part N on exampleN.txt
+and compares its answer with expectedN.txt; a part whose example or expected file is empty is
+skipped.
 """
 
 import argparse
@@ -279,57 +279,34 @@ def read_stripped_text(path: Path) -> str:
     return path.read_text().strip() if path.is_file() else ''
 
 
-def example_path_for_part(day_directory: Path, part_number: int) -> Path | None:
-    """Part N uses exampleN.txt; part 2 falls back to example1.txt. None if there is no example."""
-    candidate_numbers = (part_number, 1) if part_number != 1 else (1,)
-    for candidate_number in candidate_numbers:
-        example_path = day_directory / f'example{candidate_number}.txt'
-        if read_stripped_text(example_path):
-            return example_path
-    return None
-
-
 def run_tests(puzzle_day: PuzzleDay) -> int:
     day_directory = require_day_directory(puzzle_day)
     language = detect_language(day_directory)
     build_solution(language, day_directory)
 
-    answers_by_example_path: dict[Path, dict[int, str]] = {}
     failed_count = 0
     for part_number in PART_NUMBERS:
         label = f'Part {part_number}'
+        example_path = day_directory / f'example{part_number}.txt'
         expected_answer = read_stripped_text(day_directory / f'expected{part_number}.txt')
-        if not expected_answer:
-            print(f'{label}: SKIP (expected{part_number}.txt is empty)')
+        if not read_stripped_text(example_path) or not expected_answer:
+            print(f'{label}: SKIP (example{part_number}.txt or expected{part_number}.txt is empty)')
             continue
-        example_path = example_path_for_part(day_directory, part_number)
-        if example_path is None:
-            failed_count += 1
-            empty_names = (
-                'example1.txt is' if part_number == 1 else 'example2.txt and example1.txt are'
+        completed = run_solution_capturing_output(
+            language, day_directory, example_path, capture_output=True
+        )
+        if completed.returncode != 0:
+            print(completed.stdout, end='')
+            print(completed.stderr, end='', file=sys.stderr)
+            raise AocError(
+                f'The solution exited with code {completed.returncode} on {example_path.name}.'
             )
-            print(f'{label}: FAIL (no example: {empty_names} empty)')
-            continue
-        if example_path not in answers_by_example_path:
-            completed = run_solution_capturing_output(
-                language, day_directory, example_path, capture_output=True
-            )
-            if completed.returncode != 0:
-                print(completed.stdout, end='')
-                print(completed.stderr, end='', file=sys.stderr)
-                raise AocError(
-                    f'The solution exited with code {completed.returncode} on {example_path.name}.'
-                )
-            answers_by_example_path[example_path] = parse_part_answers(completed.stdout)
-        actual_answer = answers_by_example_path[example_path].get(part_number)
+        actual_answer = parse_part_answers(completed.stdout).get(part_number)
         if actual_answer == expected_answer:
-            print(f'{label}: PASS ({actual_answer}, {example_path.name})')
+            print(f'{label}: PASS ({actual_answer})')
         else:
             failed_count += 1
-            print(
-                f'{label}: FAIL (expected {expected_answer}, got {actual_answer}, '
-                f'{example_path.name})'
-            )
+            print(f'{label}: FAIL (expected {expected_answer}, got {actual_answer})')
     return 1 if failed_count else 0
 
 
@@ -340,7 +317,7 @@ def build_argument_parser() -> argparse.ArgumentParser:
         ('new', 'create YEAR/dayDD from a template, then fetch the input if unlocked'),
         ('fetch', 'download the input to YEAR/dayDD/input.txt'),
         ('run', "run the day's solution"),
-        ('test', 'check each part on its example against expected1.txt / expected2.txt'),
+        ('test', 'run part N on exampleN.txt and compare with expectedN.txt'),
     ):
         subparser = subparsers.add_parser(command, help=help_text)
         subparser.add_argument('year', type=int)
