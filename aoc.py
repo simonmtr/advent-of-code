@@ -36,7 +36,8 @@ FIRST_YEAR_WITH_TWELVE_DAYS = 2025
 REQUEST_TIMEOUT_SECONDS = 30
 CXX_ENVIRONMENT_VARIABLE = 'AOC_CXX'
 DEFAULT_CXX = 'g++-15'
-CXX_FLAGS = ('-std=c++17', '-O2', '-Wall', '-Wextra', '-Wshadow', '-Wconversion')
+# Same as competitive-programming; -Winvalid-pch only warns when a precompiled header can't be used.
+CXX_FLAGS = ('-std=c++17', '-O2', '-Wall', '-Wextra', '-Wshadow', '-Wconversion', '-Winvalid-pch')
 PART_NUMBERS = (1, 2)
 # A solution prints "Part 1: ANSWER  (1.2 ms)"; expectedN.txt holds just the answer.
 PART_LINE_PATTERN = re.compile(r'^(Part [12]):[ \t]*(.*?)(?:  \([0-9.]+ ms\))?[ \t]*$')

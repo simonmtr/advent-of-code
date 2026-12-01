@@ -12,6 +12,20 @@ The solutions in the year folders are written by hand. The scaffolding (the `aoc
 - Session cookie: log in at adventofcode.com, copy the `session` cookie from the browser's dev tools, and put it in `~/.config/advent-of-code/session` (or the `AOC_SESSION` environment variable).
 - Enable the pre-commit hook, which blocks committing `input*.txt`, `example*.txt` and `expected*.txt`: `git config core.hooksPath .githooks`.
 
+### Faster C++ builds (optional)
+
+Most of a C++ build is spent parsing `bits/stdc++.h` (about 1.2 s; about 0.5 s with a precompiled header). To precompile it once, next to the header the compiler uses:
+
+```sh
+HEADER=$(echo '#include <bits/stdc++.h>' | g++-15 -std=c++17 -x c++ -H -fsyntax-only - 2>&1 \
+  | grep -m1 'bits/stdc++.h' | awk '{print $2}')
+g++-15 -std=c++17 -O2 -x c++-header "$HEADER" -o "$HEADER.gch"
+```
+
+- GCC then uses `stdc++.h.gch` automatically, for this repo and for competitive-programming (same flags).
+- `-std` and `-O` must match the build flags in `aoc.py` (`CXX_FLAGS`); warning flags don't matter. If they don't match, `aoc.py` prints a `-Winvalid-pch` warning and the build is just slow again.
+- Redo it after `brew upgrade gcc` (the header moves to a new version folder). The `.gch` file is about 100 MB; delete it to undo.
+
 ## Daily use
 
 ```sh
