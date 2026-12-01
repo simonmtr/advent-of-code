@@ -6,7 +6,7 @@ requires-python = ">=3.12"
 dependencies = []
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.6"]
+dev = ["ruff>=0.6"]
 
 [tool.ruff]
 line-length = 100
@@ -17,10 +17,7 @@ select = ["E", "W", "F", "I", "B", "UP", "SIM", "ANN", "N", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
 # The template sets up `lines` and imports `collections` up front for part1/part2 to use.
-"template/solution.py" = ["F401", "F841"]
+"template/python/solution.py" = ["F401", "F841"]
 
 [tool.ruff.format]
 quote-style = "single"
-
-[tool.pytest.ini_options]
-addopts = "--import-mode=importlib"

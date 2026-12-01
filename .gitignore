@@ -1,10 +1,14 @@
-# Puzzle inputs and examples: never commit (Advent of Code's author asks not to share them).
+# Puzzle inputs, examples and example answers: never commit (Advent of Code's author asks not to
+# share puzzle content).
 input*.txt
 example*.txt
+expected*.txt
+
+# Compiled solutions.
+bin/
 
 .env
 __pycache__/
-.pytest_cache/
 .ruff_cache/
 .venv/
 .DS_Store
