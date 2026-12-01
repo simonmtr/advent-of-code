@@ -17,11 +17,13 @@ The solutions in the year folders are written by hand. The scaffolding (the `aoc
 ```sh
 python aoc.py new 2026 1             # create 2026/day01 from template/python/, fetch the input once unlocked
 python aoc.py new 2026 2 --lang cpp  # same with template/cpp/
-# write part1/part2 in the day's solution file; paste the example into example.txt
-# and the example answers into expected.txt ("Part 1: 42"; leave a part empty to skip it)
-python aoc.py test 2026 1            # run on example.txt and compare with expected.txt
-python aoc.py run 2026 1             # run on input.txt (--example for example.txt)
+# write part1/part2 in the day's solution file; paste the example into example1.txt
+# and its answer into expected1.txt; the same for part 2 with example2.txt and expected2.txt
+python aoc.py test 2026 1            # check each part on its example against expectedN.txt
+python aoc.py run 2026 1             # run on input.txt (--example [N] for exampleN.txt)
 ```
+
+`new` creates `example1.txt`, `example2.txt`, `expected1.txt` and `expected2.txt` empty. Each expected file holds just the answer (`42`); a part whose expected file is empty is skipped. Part 2 usually shares the example of part 1, so leave `example2.txt` empty then: part 2 falls back to `example1.txt`.
 
 Puzzles unlock at midnight US Eastern. `python aoc.py fetch 2026 1` downloads an input on its own; it never re-downloads one already on disk. Answers are submitted by hand. `run` and `test` tell the language from the solution file (`solution.py` or `solution.cpp`) and build C++ into the day's `bin/` first.
 
