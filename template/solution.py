@@ -1,5 +1,6 @@
 """Advent of Code solution. Run: python solution.py [INPUT_PATH] (defaults to input.txt here)."""
 
+import collections
 import sys
 import time
 from collections.abc import Callable
@@ -11,10 +12,12 @@ def parse(text: str) -> list[str]:
 
 
 def part1(text: str) -> int | str:
+    lines = parse(text)
     raise NotImplementedError
 
 
 def part2(text: str) -> int | str:
+    lines = parse(text)
     raise NotImplementedError
 
 
