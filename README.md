@@ -2,6 +2,8 @@
 
 My [Advent of Code](https://adventofcode.com) solutions in Python, starting with 2026 (12 puzzles, 1–12 December).
 
+The solutions in the year folders are written by hand. The scaffolding (the `aoc.py` helper, the day template, the pre-commit hook and the project setup) was written with support from [Claude](https://claude.ai).
+
 ## Setup
 
 - Python 3.12 or newer.
