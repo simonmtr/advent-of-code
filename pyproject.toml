@@ -1,7 +1,7 @@
 [project]
 name = "advent-of-code"
 version = "0.1.0"
-description = "Advent of Code solutions in Python"
+description = "Advent of Code solutions, written by hand without AI"
 requires-python = ">=3.12"
 dependencies = []
 
