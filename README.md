@@ -2,7 +2,12 @@
 
 My [Advent of Code](https://adventofcode.com) solutions, one folder per year and day (`2026/day01`, …). Each day is solved in one language; templates exist for Python and C++.
 
-The solutions in the year folders are written by hand. The scaffolding (the `aoc.py` helper, the day templates, the pre-commit hook and the project setup) was written with support from [Claude](https://claude.ai).
+## No AI in the solutions
+
+**Every puzzle solution in this repo is written by me, by hand. No AI (Claude or any other) was used to solve, write, debug or improve them.**
+
+- Covered: everything in the year folders (`2026/`, …).
+- Not covered: the tooling around them, which was written with support from [Claude](https://claude.ai): the `aoc.py` helper, the empty day templates in `template/`, the pre-commit hook and the project setup. None of it contains puzzle logic.
 
 ## Setup
 
