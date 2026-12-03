@@ -27,6 +27,8 @@ from zoneinfo import ZoneInfo
 
 REPO_DIRECTORY = Path(__file__).resolve().parent
 TEMPLATE_DIRECTORY = REPO_DIRECTORY / 'template'
+RUNNER_DIRECTORY = REPO_DIRECTORY / 'runners'
+PYTHON_RUNNER_PATH = RUNNER_DIRECTORY / 'python_runner.py'
 SESSION_FILE_PATH = Path.home() / '.config' / 'advent-of-code' / 'session'
 SESSION_ENVIRONMENT_VARIABLE = 'AOC_SESSION'
 USER_AGENT = 'github.com/simonmtr/advent-of-code by 12691887+simonmtr@users.noreply.github.com'
@@ -65,7 +67,14 @@ class Language:
 def build_cpp_command(day_directory: Path) -> list[str]:
     compiler = os.environ.get(CXX_ENVIRONMENT_VARIABLE, DEFAULT_CXX)
     binary_path = day_directory / 'bin' / 'solution'
-    return [compiler, *CXX_FLAGS, str(day_directory / 'solution.cpp'), '-o', str(binary_path)]
+    return [
+        compiler,
+        *CXX_FLAGS,
+        f'-I{RUNNER_DIRECTORY}',
+        str(day_directory / 'solution.cpp'),
+        '-o',
+        str(binary_path),
+    ]
 
 
 LANGUAGES = {
@@ -75,7 +84,11 @@ LANGUAGES = {
             name='python',
             solution_file_name='solution.py',
             build_command=None,
-            run_command=lambda day_directory: [sys.executable, str(day_directory / 'solution.py')],
+            run_command=lambda day_directory: [
+                sys.executable,
+                str(PYTHON_RUNNER_PATH),
+                str(day_directory / 'solution.py'),
+            ],
             reads_input_from_stdin=False,
         ),
         Language(

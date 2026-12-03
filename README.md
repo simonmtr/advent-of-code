@@ -7,7 +7,7 @@ My [Advent of Code](https://adventofcode.com) solutions, one folder per year and
 **Every puzzle solution in this repo is written by me, by hand. No AI (Claude or any other) was used to solve, write, debug or improve them.**
 
 - Covered: everything in the year folders (`2026/`, …).
-- Not covered: the tooling around them, which was written with support from [Claude](https://claude.ai): the `aoc.py` helper, the empty day templates in `template/`, the pre-commit hook and the project setup. None of it contains puzzle logic.
+- Not covered: the tooling around them, which was written with support from [Claude](https://claude.ai): the `aoc.py` helper, the runners in `runners/`, the empty day templates in `template/`, the pre-commit hook and the project setup. None of it contains puzzle logic.
 
 ## Setup
 
@@ -47,6 +47,8 @@ python aoc.py run 2026 1             # run on input.txt
 
 Puzzles unlock at midnight US Eastern. `python aoc.py fetch 2026 1` downloads an input on its own; it never re-downloads one already on disk. Answers are submitted by hand. `run` and `test` tell the language from the solution file (`solution.py` or `solution.cpp`) and build C++ into the day's `bin/` first.
 
-To add a language: put its template in `template/<name>/` (its files are copied as they are) and add a `Language` entry to `LANGUAGES` in `aoc.py`. The solution must print `Part 1: ANSWER` and `Part 2: ANSWER` lines.
+A Python `solution.py` holds only `part1(text)` and `part2(text)`; `runners/python_runner.py` reads the input, calls both and prints the answers with their run times. Raise `NotImplementedError` in a part to show it as not solved yet. A C++ `solution.cpp` likewise holds only `part1` and `part2`; `runners/cpp_runner.h` holds `main` and the timing, and a part returning `NOT_SOLVED_YET` (-1) shows as not solved yet.
+
+To add a language: put its template in `template/<name>/` (its files are copied as they are) and add a `Language` entry to `LANGUAGES` in `aoc.py`. Running it must print `Part 1: ANSWER` and `Part 2: ANSWER` lines.
 
 Puzzle inputs, examples, example answers and puzzle text are not in this repo, at the request of Advent of Code's author: see https://adventofcode.com.
