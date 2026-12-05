@@ -1,3 +1,4 @@
+import collections
 import itertools
 
 
@@ -46,9 +47,56 @@ def part1(text: str) -> int | str:
     return res
 
 
+def inputparser_2(chars: str, curnum: int) -> int:
+    c = chars.strip('[').strip(']')
+    rtrn = 0
+    if len(c) == 1:
+        if curnum > 999:
+            return curnum
+        return int(str(curnum if curnum else '') + c)
+    elif c.startswith('*'):
+        rtrn = curnum * int(c[1:])
+    elif c.startswith('/'):
+        rtrn = curnum // int(c[1:])
+    elif c.startswith('o'):
+        rtrn = int(oct(curnum)[2:])
+    elif c.startswith('b'):
+        if curnum < 10:
+            return 0
+        rtrn = int(str(curnum)[:-1])
+    else:
+        lrnums = c.split('->')
+        res = ''
+        for digit in str(curnum):
+            if digit == lrnums[0]:
+                res += lrnums[-1]
+                continue
+            res += digit
+        rtrn = int(res)
+    if rtrn > 9999:
+        return curnum
+    return rtrn
+
+
+def bfs(btns: list[str]) -> set:
+    numsreachable = set()
+    numsreachable.add(0)
+    queue = collections.deque([0])
+    while queue:
+        crnt = queue.popleft()
+        for btn in btns:
+            btnres = inputparser_2(btn, crnt)
+            if btnres not in numsreachable:
+                numsreachable.add(btnres)
+                queue.append(btnres)
+    return numsreachable
+
+
 def part2(text: str) -> int | str:
     lines = text.splitlines()
-    raise NotImplementedError
-
-
-print(part1('[9] [*9] [/2] [1->9] [oct] [bksp]'))
+    res = 0
+    for line in lines:
+        btns = line.split(' ')
+        numsrable = bfs(btns)
+        res += sum(numsrable)
+    return res
