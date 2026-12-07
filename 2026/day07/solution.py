@@ -1,5 +1,7 @@
 import collections
 import itertools
+import sympy
+from sympy import Eq, Rational
 
 
 def track_dependency(s: str) -> tuple[tuple[str, str], tuple[str, str]]:
@@ -90,8 +92,58 @@ def part1(text: str) -> tuple[int, int]:
     return (shovelx, shovely)
 
 
-def part2(text: str) -> int:
-    pass
+def get_equations(s: str, axs: int) -> tuple[set, list]:
+    split_s = s.split()
+    point = split_s[0]
+    eqs = []
+    names = set()
+    if split_s[2] == "at":
+        eqs.append(Eq(sympy.Symbol(point), int(split_s[3].split(",")[axs])))
+        names.add(point)
+    elif split_s[2] == "between":
+        eqs.append(
+            Eq(
+                sympy.Symbol(point),
+                Rational(1, 2) * (sympy.Symbol(split_s[3]) + sympy.Symbol(split_s[5])),
+            )
+        )
+        names.update([point, split_s[3], split_s[5]])
+    elif split_s[2:] and split_s[3] == "from":
+        eqs.append(
+            Eq(
+                sympy.Symbol(point),
+                sympy.Symbol(split_s[-1]) + int(split_s[2].split(",")[axs]),
+            )
+        )
+        names.update([point, split_s[-1]])
+    return names, eqs
 
 
-part1(input)
+input = ""
+with open("data.txt", "r") as file:
+    input = file.read()
+
+
+def part2(text: str) -> tuple[int, int]:
+    lines = text.splitlines()
+    x_x, x_y = None, None
+    for i in (0, 1):
+        varis = set()
+        eqs = []
+        for line in lines:
+            v, e = get_equations(line, i)
+            varis.update(v)
+            eqs += e
+        names = sorted(varis)
+        (vals,) = sympy.linsolve(eqs, [sympy.Symbol(n) for n in names])
+        val_by_name = {}
+        for n, values in zip(names, vals):
+            val_by_name[n] = values
+        if i == 0:
+            x_x = val_by_name["X"]
+        else:
+            x_y = val_by_name["X"]
+    return (x_x, x_y)
+
+
+print(part2(input))
