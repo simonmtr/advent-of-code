@@ -1,6 +1,5 @@
 import collections
 
-
 input = ""
 with open("10.txt", "r") as file:
     input = file.read()
@@ -81,11 +80,43 @@ def part1(text):
             dists = bfs(grid, robotpos)
             stations = []
             for stationpos in stationposis:
-                stations.append(dists.get(stationpos, 100000000000))
+                stations.append(dists.get(stationpos, float("inf")))
             costperrobot.append(stations)
         best = [float("inf")]
         res *= dfs(costperrobot, 0, set(), 0, best)
     return res
 
 
-print(part1(input))
+def part2(text):
+    grids = []
+    lines = text.splitlines()
+    grid = []
+    for line in lines:
+        if line == "":
+            grids.append(grid)
+            grid = []
+        else:
+            grid.append(line)
+    grids.append(grid)
+
+    subgrids = collections.defaultdict(list)
+
+    for ind, grid in enumerate(grids):
+        starti = 0
+        for i in range(starti, len(grid[0])):
+            border = True
+            for j in range(len(grid)):
+                if grid[j][i] == "#":
+                    continue
+                elif grid[j][i] != "#":
+                    border = False
+                    break
+
+            if border:
+                print(f"border at {i}")
+                starti = i
+             
+    print(subgrids)
+
+
+print(part2(input))
